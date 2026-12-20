@@ -15,3 +15,12 @@ Mở website bằng Safari → Chia sẻ → Thêm vào Màn hình chính.
 
 ## Lưu ý bảo mật quan trọng
 Không công khai mã nguồn có chứa dữ liệu nhân sự thật. Hãy kiểm tra và loại bỏ dữ liệu cá nhân khỏi mã nguồn trước khi đưa lên một repository Public. Dùng phương án lưu trữ riêng tư và phân quyền phù hợp với hồ sơ nhân viên.
+
+
+V45: Khắc phục trường hợp cờ nhập dữ liệu đã tồn tại nhưng IndexedDB trống; tự nạp lại danh mục 64 nhân viên khi kho dữ liệu rỗng.
+
+
+V45: Sửa lỗi cú pháp JavaScript trong openContractModal (await ngoài async function), lỗi này làm toàn bộ script dừng chạy và khiến danh sách nhân viên không được nạp.
+
+
+V46: Khắc phục lỗi xuất hợp đồng Word do parseContractMoney trả về Promise khiến số tiền hiển thị thành [object Promise]. Chuyển hàm phân tích lương về đồng bộ; số tiền được định dạng theo vi-VN và phần bằng chữ lấy từ cùng giá trị số. Giữ nguyên mẫu hợp đồng Word và mặc định ngày ký/ngày bắt đầu 01/01/2026.
