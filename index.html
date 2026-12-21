@@ -286,7 +286,7 @@ thead th {
 <div class="field"><label>Tên ngân hàng</label><input id="bankName"></div>
 <div class="field"><label>Giảm trừ gia cảnh - số người phụ thuộc</label><input id="dependents" type="number" min="0" step="1" value="0"></div>
 <div class="field full"><label>Họ tên người phụ thuộc</label><textarea id="dependentNames" rows="2" placeholder="Nhập họ tên người phụ thuộc (có thể ghi nhiều người)"></textarea></div>
-<div class="field"><label>Lương cơ bản (VNĐ)</label><input id="baseSalary" type="number" min="0" step="1000" placeholder="Nhập mức lương cơ bản"></div>
+<div class="field"><label>Lương cơ bản (VNĐ)</label><input id="baseSalary" type="text" inputmode="numeric" placeholder="Nhập mức lương cơ bản" oninput="formatSalaryInput(this)"></div>
 <div class="field"><label>Nơi đóng BHXH</label><input id="insurancePlace"></div>
 <div class="field"><label>Ngày đi làm</label><input id="startDate" type="date"></div>
 <div class="field"><label>Ngày nghỉ việc</label><input id="endDate" type="date"></div>
@@ -365,7 +365,11 @@ async function render(){
 }
 function shortContractNo(v){const m=String(v||'').trim().match(/^(\d+)\/(\d{4})/);return m?`${m[1].padStart(2,'0')}/${m[2]}`:String(v||'').trim()}
 function formatDate(v){if(!v)return '—';let d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('vi-VN')}
-function formatMoney(v){if(v===''||v==null)return '—';return Number(v).toLocaleString('vi-VN')+' đ'}
+function formatMoney(v){if(v===''||v==null)return '—';return Number(String(v).replace(/[^0-9-]/g,'' )).toLocaleString('vi-VN')+' đ'}
+function formatSalaryInput(el){
+ const digits=String(el.value||'').replace(/[^0-9]/g,'');
+ el.value=digits?Number(digits).toLocaleString('vi-VN'):'';
+}
 
 async function repairEmployeeCodes(){
  const data=await all();
@@ -624,7 +628,7 @@ function fileToData(file){return new Promise((res,rej)=>{if(!file)return res(nul
 
 async function saveCustomer(e){
  e.preventDefault();let id=document.getElementById('recordId').value||crypto.randomUUID(),old=(await all()).find(x=>x.id===id)||{},now=new Date().toISOString();
- let obj={...old,id,employeeCode:v('employeeCode')||await nextEmployeeCode(),contractNo:shortContractNo(v('contractNo')),name:v('name'),title:v('title'),cccd:v('cccd'),cccdDate:v('cccdDate'),cccdPlace:v('cccdPlace'),dob:v('dob'),lunarDob:v('lunarDob'),age:v('age'),canchi:v('canchi'),address:v('address'),phone:v('phone'),bankAccount:v('bankAccount'),bankName:v('bankName'),dependents:v('dependents'),dependentNames:v('dependentNames'),baseSalary:v('baseSalary'),insurancePlace:v('insurancePlace'),startDate:v('startDate'),endDate:v('endDate'),notes:v('notes'),createdAt:old.createdAt||now,updatedAt:now};
+ let obj={...old,id,employeeCode:v('employeeCode')||await nextEmployeeCode(),contractNo:shortContractNo(v('contractNo')),name:v('name'),title:v('title'),cccd:v('cccd'),cccdDate:v('cccdDate'),cccdPlace:v('cccdPlace'),dob:v('dob'),lunarDob:v('lunarDob'),age:v('age'),canchi:v('canchi'),address:v('address'),phone:v('phone'),bankAccount:v('bankAccount'),bankName:v('bankName'),dependents:v('dependents'),dependentNames:v('dependentNames'),baseSalary:v('baseSalary').replace(/[^0-9]/g,''),insurancePlace:v('insurancePlace'),startDate:v('startDate'),endDate:v('endDate'),notes:v('notes'),createdAt:old.createdAt||now,updatedAt:now};
  if(pendingFiles.front)obj.front=await fileToData(pendingFiles.front);if(pendingFiles.back)obj.back=await fileToData(pendingFiles.back);
  if(pendingFiles.docs.length)obj.docs=[...(old.docs||[]),...await Promise.all(pendingFiles.docs.map(fileToData))];
  await put(obj);closeForm();await render();
@@ -633,7 +637,7 @@ function v(id){return document.getElementById(id).value}
 async function editRecord(id){
  let x=(await all()).find(a=>a.id===id);if(!x)return;await openForm();
  document.getElementById('formTitle').textContent='Sửa hồ sơ nhân viên';document.getElementById('recordId').value=id;
- ['employeeCode','name','title','cccd','cccdDate','cccdPlace','dob','lunarDob','age','canchi','address','phone','bankAccount','bankName','dependents','dependentNames','baseSalary','insurancePlace','startDate','endDate','notes'].forEach(k=>document.getElementById(k).value=x[k]??'');
+ ['employeeCode','name','title','cccd','cccdDate','cccdPlace','dob','lunarDob','age','canchi','address','phone','bankAccount','bankName','dependents','dependentNames','baseSalary','insurancePlace','startDate','endDate','notes'].forEach(k=>document.getElementById(k).value=k==='baseSalary'?(x[k]?Number(String(x[k]).replace(/[^0-9]/g,'')).toLocaleString('vi-VN'):''):(x[k]??''));
  document.getElementById('contractNo').value=shortContractNo(x.contractNo)||await nextContractNumber();
  pendingFiles={front:null,back:null,docs:[]};
  if(x.front){let im=document.getElementById('frontPreview');im.src=x.front.data;im.hidden=false}
@@ -950,9 +954,6 @@ async function importDanhMucNhanSuOnce(){
       }catch(e){console.warn('Không tính được ngày âm lịch cho',code,e);}
     }
     const obj={...(old||{}),...src,...derived,
-      // Số hợp đồng mặc định phải được khởi tạo cùng danh mục nhân sự,
-      // đồng thời giữ nguyên số đã nhập trước đó nếu hồ sơ đã có.
-      contractNo:shortContractNo(old?.contractNo||src.contractNo||'01/2026'),
       id:old?.id||('danhmuc-'+code), createdAt:old?.createdAt||new Date().toISOString(),
       updatedAt:new Date().toISOString(),
       // Keep any documents/photos already attached to a matching record.
@@ -964,25 +965,7 @@ async function importDanhMucNhanSuOnce(){
   localStorage.setItem(flag,'1');
   window.__danhMucNhanSuImportSummary={imported,updated,total:DANH_MUC_NHAN_SU.length};
 }
-// Vá dữ liệu đã tồn tại trên trình duyệt: các bản cũ có thể đã đánh dấu
-// nhập danh mục nhưng hồ sơ lại chưa có contractNo. Chỉ điền khi đang trống.
-async function ensureContractNumbers(){
-  const records=await all();
-  let fixed=0;
-  for(const record of records){
-    if(!String(record.contractNo||'').trim()){
-      record.contractNo='01/2026';
-      record.updatedAt=new Date().toISOString();
-      await put(record);
-      fixed++;
-    }else{
-      const normalized=shortContractNo(record.contractNo);
-      if(normalized!==record.contractNo){record.contractNo=normalized;await put(record);}
-    }
-  }
-  window.__contractNoMigrationSummary={total:records.length,fixed};
-}
-openDB().then(async()=>{await importDanhMucNhanSuOnce();await ensureContractNumbers();await repairEmployeeCodes();await render();const s=window.__danhMucNhanSuImportSummary;if(s)alert(`Đã nhập danh mục nhân sự: ${s.total} dòng (thêm mới ${s.imported}, cập nhật ${s.updated}).`);}).catch(()=>alert('Không thể khởi tạo kho dữ liệu trình duyệt.'));
+openDB().then(async()=>{await importDanhMucNhanSuOnce();await repairEmployeeCodes();await render();const s=window.__danhMucNhanSuImportSummary;if(s)alert(`Đã nhập danh mục nhân sự: ${s.total} dòng (thêm mới ${s.imported}, cập nhật ${s.updated}).`);}).catch(()=>alert('Không thể khởi tạo kho dữ liệu trình duyệt.'));
 
 </script>
 

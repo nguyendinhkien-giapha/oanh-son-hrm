@@ -1,16 +1,26 @@
-# OANH SƠN HRM V53 – Đồng bộ số hợp đồng trên cổng thông tin
+# OANH SƠN HRM – Quản lý hồ sơ nhân sự
 
-## Đã sửa
-- Khởi tạo `Số hợp đồng` = `01/2026` cho toàn bộ 64 hồ sơ nhân sự trong danh mục mặc định.
-- Bổ sung bước tự rà soát dữ liệu IndexedDB khi mở ứng dụng: hồ sơ cũ nào chưa có số hợp đồng sẽ được bổ sung `01/2026`.
-- Không ghi đè số hợp đồng đã có; chỉ điền khi trường đang trống. Chuẩn hóa định dạng số hợp đồng hiển thị.
-- Giữ nguyên các trường dữ liệu, ảnh, giấy tờ và chức năng hiện có.
+Bộ ứng dụng HTML chạy trên trình duyệt, có thể triển khai bằng GitHub Pages.
 
-## Cập nhật GitHub Pages
-1. Giải nén ZIP.
-2. Thay `index.html` trên repository đang triển khai bằng file `index.html` trong gói này.
-3. Commit/push và chờ GitHub Pages cập nhật.
-4. Mở cổng thông tin, nhấn `Ctrl + F5` để tải bản mới.
+## Tệp chính
+- `index.html`: ứng dụng
+- `icon-oanh-son-hrm.png`: biểu tượng dùng cho iPhone và trình duyệt
+- `site.webmanifest`: cấu hình cài ứng dụng dạng web app
 
-## Lưu ý dữ liệu
-Ứng dụng hiện lưu dữ liệu bằng IndexedDB trên từng trình duyệt/thiết bị. Cập nhật `index.html` không tự chuyển dữ liệu IndexedDB giữa các thiết bị. Bản sửa này tự bổ sung số hợp đồng còn thiếu vào dữ liệu đang có trên chính trình duyệt mở ứng dụng; không xóa dữ liệu cũ.
+## Cài trên iPhone
+Mở website bằng Safari → Chia sẻ → Thêm vào Màn hình chính.
+
+## Lưu trữ dữ liệu
+Ứng dụng dùng IndexedDB trên trình duyệt hiện tại. Dữ liệu trên máy tính và iPhone không tự đồng bộ với nhau; hãy dùng chức năng sao lưu/khôi phục để chuyển dữ liệu.
+
+## Lưu ý bảo mật quan trọng
+Không công khai mã nguồn có chứa dữ liệu nhân sự thật. Hãy kiểm tra và loại bỏ dữ liệu cá nhân khỏi mã nguồn trước khi đưa lên một repository Public. Dùng phương án lưu trữ riêng tư và phân quyền phù hợp với hồ sơ nhân viên.
+
+
+V45: Khắc phục trường hợp cờ nhập dữ liệu đã tồn tại nhưng IndexedDB trống; tự nạp lại danh mục 64 nhân viên khi kho dữ liệu rỗng.
+
+
+V45: Sửa lỗi cú pháp JavaScript trong openContractModal (await ngoài async function), lỗi này làm toàn bộ script dừng chạy và khiến danh sách nhân viên không được nạp.
+
+
+V46: Khắc phục lỗi xuất hợp đồng Word do parseContractMoney trả về Promise khiến số tiền hiển thị thành [object Promise]. Chuyển hàm phân tích lương về đồng bộ; số tiền được định dạng theo vi-VN và phần bằng chữ lấy từ cùng giá trị số. Giữ nguyên mẫu hợp đồng Word và mặc định ngày ký/ngày bắt đầu 01/01/2026.
