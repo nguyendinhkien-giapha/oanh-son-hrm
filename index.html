@@ -259,7 +259,7 @@ thead th {
 <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)">
 </div>
 <section class="panel table-wrap">
-<table><thead><tr><th>Mã NV</th><th>Số hợp đồng</th><th>Họ và tên</th><th>Chức danh</th><th>Ngày sinh</th><th>Tuổi</th><th>Can chi</th><th>Địa chỉ</th><th>Điện thoại</th><th>TK ngân hàng</th><th>Ngân hàng</th><th>Thao tác</th></tr></thead>
+<table><thead><tr><th>Mã NV</th><th>Số hợp đồng lao động</th><th>Họ và tên</th><th>Chức danh</th><th>Ngày sinh</th><th>Tuổi</th><th>Can chi</th><th>Địa chỉ</th><th>Điện thoại</th><th>TK ngân hàng</th><th>Ngân hàng</th><th>Thao tác</th></tr></thead>
 <tbody id="rows"></tbody></table>
 <div id="empty" class="empty" style="display:none">Chưa có nhân viên. Nhấn “Thêm nhân viên” để bắt đầu.</div>
 </section>
@@ -270,7 +270,7 @@ thead th {
 <input type="hidden" id="recordId">
 <div class="formgrid">
 <input type="hidden" id="employeeCode">
-<div class="field"><label>Số hợp đồng *</label><input id="contractNo" required placeholder="Ví dụ: 01/2026" autocomplete="off"></div>
+<div class="field"><label>Số hợp đồng lao động *</label><input id="contractNo" required placeholder="Ví dụ: 01/2026" autocomplete="off"></div>
 <div class="field"><label>Họ và tên *</label><input id="name" required></div>
 <div class="field"><label>Chức danh</label><input id="title" placeholder="Nhập chức danh"></div>
 <div class="field"><label>Số CCCD</label><input id="cccd" autocomplete="off" inputmode="numeric"></div>
@@ -647,7 +647,7 @@ async function editRecord(id){
 async function deleteRecord(id){if(!confirm('Bạn có chắc muốn xóa hồ sơ nhân viên này?'))return;await del(id);render()}
 async function viewRecord(id){
  let x=(await all()).find(a=>a.id===id);if(!x)return;
- let fields=[['Mã nhân viên',x.employeeCode],['Số hợp đồng',shortContractNo(x.contractNo)],['Họ và tên',x.name],['Chức danh',x.title],['Số CCCD',x.cccd],['Ngày cấp CCCD',formatDate(x.cccdDate)],['Nơi cấp CCCD',x.cccdPlace],['Ngày sinh dương lịch',formatDate(x.dob)],['Ngày sinh âm lịch',x.lunarDob],['Tuổi',x.age],['Can chi',x.canchi],['Địa chỉ',x.address],['Số điện thoại',x.phone],['Tài khoản ngân hàng',x.bankAccount],['Tên ngân hàng',x.bankName],['Số người phụ thuộc',x.dependents],['Họ tên người phụ thuộc',x.dependentNames],['Lương cơ bản',formatMoney(x.baseSalary)],['Nơi đóng BHXH',x.insurancePlace],['Ngày đi làm',formatDate(x.startDate)],['Ngày nghỉ việc',formatDate(x.endDate)],['Ghi chú',x.notes]];
+ let fields=[['Mã nhân viên',x.employeeCode],['Số hợp đồng lao động',shortContractNo(x.contractNo)],['Họ và tên',x.name],['Chức danh',x.title],['Số CCCD',x.cccd],['Ngày cấp CCCD',formatDate(x.cccdDate)],['Nơi cấp CCCD',x.cccdPlace],['Ngày sinh dương lịch',formatDate(x.dob)],['Ngày sinh âm lịch',x.lunarDob],['Tuổi',x.age],['Can chi',x.canchi],['Địa chỉ',x.address],['Số điện thoại',x.phone],['Tài khoản ngân hàng',x.bankAccount],['Tên ngân hàng',x.bankName],['Số người phụ thuộc',x.dependents],['Họ tên người phụ thuộc',x.dependentNames],['Lương cơ bản',formatMoney(x.baseSalary)],['Nơi đóng BHXH',x.insurancePlace],['Ngày đi làm',formatDate(x.startDate)],['Ngày nghỉ việc',formatDate(x.endDate)],['Ghi chú',x.notes]];
  document.getElementById('viewContent').innerHTML='<div class="details">'+fields.map(([k,val])=>`<div class="detail"><b>${esc(k)}</b>${esc(val||'—')}</div>`).join('')+'</div>'+
  ((x.contractHistory||[]).length?'<h3>Hợp đồng lao động đã tạo</h3><div class="filelist">'+(x.contractHistory||[]).map(c=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(shortContractNo(c.contractNo))} – ${esc(c.type==='fixed'?'Xác định thời hạn':'Không xác định thời hạn')} – ${esc(formatDate(c.signDate))}</span>${c.docxData?`<a href="${c.docxData}" download="HDLD_${esc(x.employeeCode||'')}_${esc(String(x.name||'').replace(/[\\/:*?"<>|]/g,'_'))}_${esc(shortContractNo(c.contractNo))}.docx">Tải Word</a>`:'<span>Chưa lưu file Word</span>'}</div>`).join('')+'</div>':'')+
  '<div class="uploads">'+(x.front?`<div class="uploadbox"><b>CCCD mặt trước</b><img class="preview" src="${x.front.data}"></div>`:'')+(x.back?`<div class="uploadbox"><b>CCCD mặt sau</b><img class="preview" src="${x.back.data}"></div>`:'')+(x.docs||[]).map(f=>`<div class="uploadbox"><b>${esc(f.name)}</b>${f.type.startsWith('image/')?`<img class="preview" src="${f.data}">`:`<a href="${f.data}" download="${esc(f.name)}">Tải tệp</a>`}</div>`).join('')+'</div>';
@@ -803,7 +803,7 @@ async function generateContract(){
  }catch(err){alert(err.message||'Không thể tạo hợp đồng Word.');}
 }
 const EXCEL_COLUMNS=[
- ['Mã NV','employeeCode'],['Số hợp đồng','contractNo'],['Họ và tên','name'],['Chức danh','title'],
+ ['Mã NV','employeeCode'],['Số hợp đồng lao động','contractNo'],['Họ và tên','name'],['Chức danh','title'],
  ['Số CCCD','cccd'],['Ngày cấp CCCD','cccdDate'],['Nơi cấp CCCD','cccdPlace'],['Ngày tháng năm sinh','dob'],
  ['Ngày sinh âm lịch','lunarDob'],['Tuổi','age'],['Can Chi','canchi'],
  ['Địa chỉ','address'],['Điện thoại','phone'],['TK ngân hàng','bankAccount'],
